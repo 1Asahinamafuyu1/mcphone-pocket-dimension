@@ -37,3 +37,10 @@ libs/*.jar
 # packaged output for upload
 _release/
 release/*.jar
+
+# local upload helpers, not part of the mod
+upload-to-github.ps1
+publish-release.ps1
+一键上传到GitHub.bat
+发布Release.bat
+如何上传到GitHub.md
