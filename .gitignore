@@ -1,0 +1,39 @@
+# eclipse
+bin
+*.launch
+.settings
+.metadata
+.classpath
+.project
+
+# idea
+out
+*.ipr
+*.iws
+*.iml
+.idea
+
+# gradle
+build
+.gradle
+
+# other
+eclipse
+run
+
+# Files from Forge MDK
+forge*changelog.txt
+
+# local build setup
+.gradle-home/
+mdk.zip
+build-log.txt
+tools/gradle-8.8-bin.zip
+tools/probe-out/
+
+# third-party jars kept locally for compileOnly
+libs/*.jar
+
+# packaged output for upload
+_release/
+release/*.jar

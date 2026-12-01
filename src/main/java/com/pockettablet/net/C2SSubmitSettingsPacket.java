@@ -1,0 +1,66 @@
+package com.pockettablet.net;
+
+import com.pockettablet.TabletActions;
+import com.pockettablet.data.TabletData;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.network.NetworkEvent;
+
+import java.util.function.Supplier;
+
+public class C2SSubmitSettingsPacket {
+    public static final int CREATE = 0;
+    public static final int UPDATE = 1;
+    public static final int DELETE = 2;
+
+    private final int action;
+    private final TabletData.Terrain terrain;
+    private final TabletData.TimeMode time;
+    private final TabletData.WeatherMode weather;
+    private final TabletData.Access access;
+    private final TabletData.SkySize skySize;
+
+    public C2SSubmitSettingsPacket(int action, TabletData.Terrain terrain, TabletData.TimeMode time,
+                                   TabletData.WeatherMode weather, TabletData.Access access, TabletData.SkySize skySize) {
+        this.action = action;
+        this.terrain = terrain;
+        this.time = time;
+        this.weather = weather;
+        this.access = access;
+        this.skySize = skySize;
+    }
+
+    public C2SSubmitSettingsPacket(FriendlyByteBuf buf) {
+        this.action = buf.readVarInt();
+        this.terrain = buf.readEnum(TabletData.Terrain.class);
+        this.time = buf.readEnum(TabletData.TimeMode.class);
+        this.weather = buf.readEnum(TabletData.WeatherMode.class);
+        this.access = buf.readEnum(TabletData.Access.class);
+        this.skySize = buf.readEnum(TabletData.SkySize.class);
+    }
+
+    public void encode(FriendlyByteBuf buf) {
+        buf.writeVarInt(action);
+        buf.writeEnum(terrain);
+        buf.writeEnum(time);
+        buf.writeEnum(weather);
+        buf.writeEnum(access);
+        buf.writeEnum(skySize);
+    }
+
+    public void handle(Supplier<NetworkEvent.Context> ctx) {
+        NetworkEvent.Context context = ctx.get();
+        context.enqueueWork(() -> {
+            ServerPlayer player = context.getSender();
+            if (player == null) return;
+            switch (action) {
+                case CREATE -> TabletActions.create(player, terrain, time, weather, access, skySize);
+                case UPDATE -> TabletActions.update(player, terrain, time, weather, access, skySize);
+                case DELETE -> TabletActions.delete(player);
+                default -> {
+                }
+            }
+        });
+        context.setPacketHandled(true);
+    }
+}

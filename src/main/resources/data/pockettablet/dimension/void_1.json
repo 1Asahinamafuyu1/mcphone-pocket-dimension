@@ -1,0 +1,13 @@
+{
+  "type": "pockettablet:pocket_space",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "pockettablet:pocket",
+      "lakes": false,
+      "features": false,
+      "layers": [],
+      "structure_overrides": []
+    }
+  }
+}
