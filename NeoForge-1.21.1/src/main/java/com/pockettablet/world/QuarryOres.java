@@ -8,6 +8,8 @@ import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
 import java.util.*;
 
@@ -39,19 +41,21 @@ public final class QuarryOres {
         base(stone, Blocks.GOLD_ORE, 5, 5);
         base(stone, Blocks.LAPIS_ORE, 4, 5);
         base(stone, Blocks.REDSTONE_ORE, 6, 7);
-        base(stone, Blocks.EMERALD_ORE, 1, 2);
-        base(stone, Blocks.DIAMOND_ORE, 1, 2);
+        base(stone, Blocks.EMERALD_ORE, 5, 2);
+        base(stone, Blocks.DIAMOND_ORE, 5, 2);
         base(deep, Blocks.DEEPSLATE_COAL_ORE, 6, 6);
         base(deep, Blocks.DEEPSLATE_IRON_ORE, 30, 8);
         base(deep, Blocks.DEEPSLATE_COPPER_ORE, 8, 7);
         base(deep, Blocks.DEEPSLATE_GOLD_ORE, 12, 6);
         base(deep, Blocks.DEEPSLATE_LAPIS_ORE, 10, 5);
         base(deep, Blocks.DEEPSLATE_REDSTONE_ORE, 22, 8);
-        base(deep, Blocks.DEEPSLATE_EMERALD_ORE, 1, 2);
-        base(deep, Blocks.DEEPSLATE_DIAMOND_ORE, 5, 4);
+        base(deep, Blocks.DEEPSLATE_EMERALD_ORE, 6, 2);
+        base(deep, Blocks.DEEPSLATE_DIAMOND_ORE, 30, 4);
         base(nether, Blocks.NETHER_QUARTZ_ORE, 38, 9);
         base(nether, Blocks.NETHER_GOLD_ORE, 12, 6);
-        base(nether, Blocks.ANCIENT_DEBRIS, 1, 2);
+        base(nether, Blocks.ANCIENT_DEBRIS, 7, 2);
+        base(nether, Blocks.BONE_BLOCK, 6, 5);
+        base(nether, Blocks.GLOWSTONE, 8, 7);
 
         var registry = server.registryAccess().registryOrThrow(Registries.BLOCK);
         var tagged = new TreeMap<String,Block>();
@@ -79,7 +83,7 @@ public final class QuarryOres {
                     if (key.getNamespace().equals("c")) ground.add(key.getPath());
                 });
                 boolean rare = path.matches(".*(dense|rich|diamond|emerald|netherite|debris|allthemodium|vibranium|unobtainium|rare).*" );
-                var ore = new Ore(state,rare ? 1 : path.contains("poor") ? 5 : 4,rare ? 2 : 5);
+                var ore = new Ore(state,rare ? 5 : path.contains("poor") ? 5 : 4,rare ? 2 : 5);
                 if (ground.contains("ores_in_ground/end_stone") || path.matches(".*(?:^|_)(end|endstone|ender)_.*")) end.add(ore);
                 else if (ground.contains("ores_in_ground/netherrack") || path.contains("nether")) nether.add(ore);
                 else if (ground.contains("ores_in_ground/deepslate") || path.contains("deepslate")) deep.add(ore);
@@ -90,8 +94,24 @@ public final class QuarryOres {
             }
         });
         PocketTabletMod.LOGGER.info("Quarry: accepted {}/{} modded c:ores blocks: {}",accepted.size(),tagged.size(),accepted);
-        return new QuarryOres(List.of(layer(Blocks.STONE,96,251,67,stone),layer(Blocks.DEEPSLATE,0,95,48,deep),
-                layer(Blocks.NETHERRACK,-40,-1,13,nether),layer(Blocks.END_STONE,-63,-41,5,end)));
+        // Compensate for overlapping veins to yield roughly 10x as many distinct ore blocks.
+        return new QuarryOres(List.of(layer(Blocks.STONE,96,251,696,stone),layer(Blocks.DEEPSLATE,0,95,499,deep),
+                layer(Blocks.NETHERRACK,-40,-1,134,nether),layer(Blocks.END_STONE,-63,-41,50,end)));
+    }
+
+    private static void treasure(ChunkAccess chunk, BlockPos pos, SplittableRandom random) {
+        var state = Blocks.CHEST.defaultBlockState();
+        var chest = new ChestBlockEntity(pos, state);
+        var table = switch (random.nextInt(10)) {
+            case 0,1,2,3 -> BuiltInLootTables.BASTION_TREASURE;
+            case 4 -> BuiltInLootTables.BASTION_BRIDGE;
+            case 5 -> BuiltInLootTables.BASTION_HOGLIN_STABLE;
+            case 6 -> BuiltInLootTables.BASTION_OTHER;
+            default -> BuiltInLootTables.NETHER_BRIDGE;
+        };
+        chest.setLootTable(table, random.nextLong());
+        chunk.setBlockState(pos, state, false);
+        chunk.setBlockEntity(chest);
     }
 
     public void place(ChunkAccess chunk, long seed) {
@@ -108,9 +128,15 @@ public final class QuarryOres {
                 for (Ore ore : layer.palette) {
                     if ((roll-=ore.weight)>=0) continue;
                     int length=random.nextInt(1+ore.size/2,ore.size+1);
+                    boolean chest = layer.rock == Blocks.NETHERRACK && random.nextInt(4) == 0;
                     for (int n=0; n<length; n++) {
                         at.set(cp.getMinBlockX()+x,y,cp.getMinBlockZ()+z);
-                        if (chunk.getBlockState(at).is(layer.rock)) chunk.setBlockState(at,ore.state,false);
+                        if (chunk.getBlockState(at).is(layer.rock)) {
+                            if (chest) {
+                                treasure(chunk, at.immutable(), random);
+                                chest = false;
+                            } else chunk.setBlockState(at,ore.state,false);
+                        }
                         switch(random.nextInt(6)) {
                             case 0 -> x++; case 1 -> x--; case 2 -> y++; case 3 -> y--; case 4 -> z++; default -> z--;
                         }

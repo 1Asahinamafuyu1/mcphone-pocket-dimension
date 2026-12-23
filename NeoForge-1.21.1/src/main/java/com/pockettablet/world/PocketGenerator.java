@@ -45,7 +45,7 @@ public final class PocketGenerator {
             case VOID -> 65;
             case SKY_ISLAND -> 61;
             case FLAT -> data.template == Template.DEEP ? -51 : -59;
-            case RESOURCE -> level.getHeight(Heightmap.Types.WORLD_SURFACE, data.centerX, data.centerZ);
+            case RESOURCE -> surface(level, data.centerX, data.centerZ);
         };
     }
 
@@ -191,16 +191,20 @@ public final class PocketGenerator {
         put(x, y + 1, z, LANTERN);
     }
 
+    private static int surface(ServerLevel level, int x, int z) {
+        // Level.getHeight returns the world bottom for unloaded chunks. Read the full chunk instead.
+        return level.getChunk(x >> 4, z >> 4).getHeight(Heightmap.Types.WORLD_SURFACE, x & 15, z & 15) + 1;
+    }
+
     private void camp() {
         int r = style == Template.DEFAULT ? 2 : 6;
         // Build above both solid terrain and fluids; never cut through a structure or canopy.
         int y = level.getMinBuildHeight();
         for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++)
-            y = Math.max(y, level.getHeight(Heightmap.Types.WORLD_SURFACE, cx + x, cz + z));
+            y = Math.max(y, surface(level, cx + x, cz + z));
         if (y < level.getMinBuildHeight() + 1 || y + 6 >= level.getMaxBuildHeight())
             throw new IllegalStateException("No headroom for resource camp");
-        int base = Math.max(level.getHeight(Heightmap.Types.WORLD_SURFACE, cx, cz + r),
-                level.getHeight(Heightmap.Types.WORLD_SURFACE, cx, cz + r + 1));
+        int base = Math.max(surface(level, cx, cz + r), surface(level, cx, cz + r + 1));
         Block deck = switch (style) {
             case MINING -> POLISHED_ANDESITE;
             case FOREST -> SPRUCE_PLANKS;

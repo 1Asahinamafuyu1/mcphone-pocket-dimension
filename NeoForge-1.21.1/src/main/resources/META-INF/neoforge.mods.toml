@@ -3,7 +3,7 @@ loaderVersion="[4,)"
 license="All Rights Reserved"
 [[mods]]
 modId="pockettablet"
-version="1.4.0"
+version="1.4"
 displayName="MCphone: Pocket Dimension"
 authors="Little Code Sauce"
 logoFile="logo.png"

@@ -2,7 +2,7 @@ plugins {
     id 'java'
     id 'net.neoforged.moddev' version '2.0.107'
 }
-version = '1.4.0'
+version = '1.4'
 group = 'com.pockettablet'
 base.archivesName = 'mcphone-pocket-dimension-1.21.1-neoforge'
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
