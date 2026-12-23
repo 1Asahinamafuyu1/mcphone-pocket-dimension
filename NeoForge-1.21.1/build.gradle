@@ -1,0 +1,13 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.107'
+}
+version = '1.4.0'
+group = 'com.pockettablet'
+base.archivesName = 'mcphone-pocket-dimension-1.21.1-neoforge'
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+neoForge { version = '21.1.268' }
+dependencies { compileOnly files('libs/mcphone-1.12.1-1.21.1-neoforge.jar') }
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+sourceSets.main.java.exclude 'com/example/**'
+sourceSets.main.resources.exclude 'META-INF/mods.toml'

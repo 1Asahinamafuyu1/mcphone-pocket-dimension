@@ -1,0 +1,28 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+[[mods]]
+modId="pockettablet"
+version="1.4.0"
+displayName="MCphone: Pocket Dimension"
+authors="Little Code Sauce"
+logoFile="logo.png"
+description="Create private worlds, manage visitors and explore a layered quarry inside MCphone."
+[[mixins]]
+config="pockettablet.xaero.mixins.json"
+[[dependencies.pockettablet]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.21.2)"
+side="BOTH"
+[[dependencies.pockettablet]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.268,21.2)"
+side="BOTH"
+[[dependencies.pockettablet]]
+modId="mcphone"
+type="required"
+versionRange="[1.12.1,)"
+ordering="AFTER"
+side="BOTH"

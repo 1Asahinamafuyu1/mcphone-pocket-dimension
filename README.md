@@ -1,5 +1,18 @@
 # MCphone: Pocket Dimension
 
+## 1.4.0 Alpha · 双平台测试版
+
+See [features and installation / 功能与安装](CurseForge.md). Use the matching subdirectory, **not** the legacy project at the root:
+
+- [Forge 1.20.1](Forge-1.20.1/) — JDK 17, Forge 47.4.23. Place `mcphone-1.12.1-1.20.1-forge.jar` in this module's `libs/`, then run `gradlew build` there.
+- [NeoForge 1.21.1](NeoForge-1.21.1/) — JDK 21, NeoForge 21.1.268. Place `mcphone-1.12.1-1.21.1-neoforge.jar` in this module's `libs/`, then run Gradle 8.10.2 `gradle build` there.
+
+These builds have not been play-tested. Back up saves before testing. The two loaders are not interchangeable. 请选择对应子目录，根目录保留旧工程；请勿直接迁移唯一存档。
+
+Maintainers: place the matching 1.4.0 release JAR in each module directory. `python upload_cf.py forge` or `python upload_cf.py neoforge` previews without networking. To upload, set `CURSEFORGE_TOKEN` locally and append `--project YOUR_EXISTING_ID --upload`. Manual release is requested; no old files are removed.
+
+## Legacy 1.0.0 · 以下为旧版说明
+
 A pocket dimension of your own, opened as the **Personal Dimension** App inside MCphone.
 
 给 MCphone 手机加的一个「个人维度」App：在手机里创建、管理、进出属于自己的维度。地形可选虚空、空岛或超平坦，时间与天气可以锁死，谁能进来由你决定。
